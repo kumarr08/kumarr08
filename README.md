@@ -1,50 +1,31 @@
-<h1 align="center">Kumar Sindhrejiya</h1>
+# PCAP Traffic Summary
 
-<h3 align="center">Junior System Administrator | Cybersecurity</h3>
+Summarises protocols, busiest source IPs and destination ports in a capture, and flags possible port scans. The sample capture is synthetic.
 
-<p align="center">Ahmedabad, India</p>
+## Run it
 
----
+Needs Python 3.8 or later. No extra packages.
 
-## About Me
+```bash
+python3 make_sample.py
+python3 summary.py sample.pcap
+```
 
-I work in system administration at **TechMonarch**, Ahmedabad, with a focus on cybersecurity and ethical hacking. I hold a **BSc in IT** from Gujarat University (2021-2024).
+## How it works
 
-- **Focus:** system administration, security monitoring and ethical hacking
-- **Interested in:** how systems are attacked, and how to detect and defend against those attacks
+Parses the pcap, Ethernet, IPv4 and TCP/UDP headers directly. A source sending SYN packets to 20 or more ports on one host is flagged.
 
-## Tools
+## Test
 
-![Wazuh](https://img.shields.io/badge/Wazuh_SIEM-005571?style=for-the-badge)
-![Wireshark](https://img.shields.io/badge/Wireshark-1679A7?style=for-the-badge&logo=wireshark&logoColor=white)
-![Metasploit](https://img.shields.io/badge/Metasploit-2596CD?style=for-the-badge)
+```bash
+python3 -m unittest discover -s tests
+```
 
-## Areas of Work
+## Limitations
 
-| Area | What it covers |
-|---|---|
-| System Administration | Keeping systems and users up and running |
-| Security Monitoring | Alerts and log review with Wazuh SIEM |
-| Network Analysis | Packet inspection with Wireshark |
-| Ethical Hacking | Authorised testing with Metasploit |
+Classic pcap, Ethernet and IPv4 only. No pcapng, VLAN tags or IPv6. The scan rule is a simple heuristic.
 
-<!--
-## Projects
-Remove these comment markers once you have real projects to list.
+## Ideas to extend
 
-| Project | Description | Tools |
-|---|---|---|
-| [Project name](https://github.com/kumar.sindhrejiya/REPO) | What it does and what you learned | Tools used |
--->
-
-## GitHub
-
-[![Followers](https://img.shields.io/github/followers/kumarr08?style=for-the-badge&logo=github)](https://github.com/kumarr08)
-
-<!--
-## Connect
-Add your own links, then remove these comment markers.
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge)](YOUR_LINKEDIN_URL)
-[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:YOUR_EMAIL)
--->
+- Add IPv6 support
+- Add a time window to scan detection

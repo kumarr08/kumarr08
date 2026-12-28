@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH Brute Force Detector</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: auto; padding: 32px 16px; }
+  textarea { width: 100%; height: 220px; box-sizing: border-box; background: #161b22; color: inherit;
+             border: 1px solid #30363d; border-radius: 8px; padding: 12px; font: 13px/1.5 monospace; }
+  button, input { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #30363d;
+                  background: #21262d; color: inherit; }
+  input { width: 5em; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  .hit { border: 1px solid #30363d; border-left: 4px solid #d29922; border-radius: 8px;
+         padding: 12px 14px; margin: 10px 0; overflow-wrap: anywhere; }
+  .hit.critical { border-left-color: #f85149; }
+  a { color: #58a6ff; }
+  small { color: #8b949e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SSH Brute Force Detector</h1>
+  <p>Paste a Linux auth log to find IP addresses with repeated failed logins.
+     It runs entirely in your browser, so nothing is uploaded.</p>
+  <textarea id="log" aria-label="Auth log" spellcheck="false" placeholder="Paste auth.log lines here"></textarea>
+  <div class="row">
+    <label>Threshold <input id="threshold" type="number" min="1" value="5"></label>
+    <button id="sample">Load sample</button>
+    <button id="run">Analyse</button>
+  </div>
+  <div id="out" aria-live="polite"></div>
+  <p><small>Built by Kumar Sindhrejiya ·
+    <a href="https://github.com/kumarr08/kumarr08/tree/main/projects/ssh-bruteforce-detector">Python source</a></small></p>
+</main>
+<script>
+const FAILED = /sshd.*Failed password for (?:invalid user )?(\S*) from (\S+) port/;
+const ACCEPTED = /sshd.*Accepted \S+ for (\S+) from (\S+) port/;
+
+function analyse(lines, threshold = 5) {
+  const failures = new Map(), successAfter = new Map();
+  for (const line of lines) {
+    let m;
+    if ((m = FAILED.exec(line))) {
+      if (!failures.has(m[2])) failures.set(m[2], []);
+      failures.get(m[2]).push(m[1]);
+    } else if ((m = ACCEPTED.exec(line)) && (failures.get(m[2]) || []).length >= threshold) {
+      if (!successAfter.has(m[2])) successAfter.set(m[2], new Set());
+      successAfter.get(m[2]).add(m[1]);
+    }
+  }
+  return [...failures]
+    .filter(([, users]) => users.length >= threshold)
+    .map(([ip, users]) => ({ ip, failures: users.length, users: [...new Set(users)].sort(),
+                             loggedInAs: [...(successAfter.get(ip) || [])].sort() }))
+    .sort((a, b) => b.failures - a.failures);
+}
+
+function sampleLog() {
+  const line = (s, text) => `Jan 10 10:00:${String(s).padStart(2, "0")} labhost sshd[1000]: ${text} port ${40000 + s} ssh2`;
+  const lines = [];
+  for (let s = 0; s < 6; s++) lines.push(line(s, "Failed password for invalid user admin from 203.0.113.10"));
+  lines.push(line(7, "Accepted password for labuser from 203.0.113.10"));
+  for (let s = 10; s < 15; s++) lines.push(line(s, "Failed password for root from 198.51.100.7"));
+  return lines.join("\n");
+}
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const add = (parent, tag, text, cls) => {
+    const el = document.createElement(tag);
+    el.textContent = text;   // log data is untrusted: never insert it as HTML
+    if (cls) el.className = cls;
+    parent.appendChild(el);
+    return el;
+  };
+  const run = () => {
+    const out = $("out");
+    out.replaceChildren();
+    const found = analyse($("log").value.split("\n"), Math.max(1, Number($("threshold").value) || 5));
+    if (!found.length) add(out, "p", "No IP address reached the threshold.");
+    for (const f of found) {
+      const critical = f.loggedInAs.length > 0;
+      const box = add(out, "div", "", critical ? "hit critical" : "hit");
+      add(box, "strong", `${critical ? "CRITICAL" : "WARNING"}: ${f.ip}`);
+      add(box, "div", `${f.failures} failed logins. Users tried: ${f.users.join(", ")}`);
+      if (critical) add(box, "div", `Successful login afterwards as: ${f.loggedInAs.join(", ")}`);
+    }
+  };
+  $("run").onclick = run;
+  $("sample").onclick = () => { $("log").value = sampleLog(); run(); };
+}
+</script>
+</body>
+</html>

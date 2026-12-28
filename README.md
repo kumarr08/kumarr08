@@ -30,15 +30,15 @@ I work in system administration at **TechMonarch**, Ahmedabad, with a focus on c
 
 ## Projects
 
+[![tests](https://github.com/kumarr08/kumarr08/actions/workflows/tests.yml/badge.svg)](https://github.com/kumarr08/kumarr08/actions/workflows/tests.yml)
+
+**Live demo:** [try the SSH brute force detector in your browser](https://kumarr08.github.io/kumarr08/)
+
 | Project | Description | Tools |
 |---|---|---|
 | [SSH Brute Force Detector](projects/ssh-bruteforce-detector) | Flags repeated failed SSH logins in auth logs | Python |
 | [File Integrity Monitor](projects/file-integrity-monitor) | Detects added, changed and deleted files | Python |
 | [PCAP Traffic Summary](projects/pcap-traffic-summary) | Summarises captures and flags possible port scans | Python |
-
-## GitHub
-
-[![Followers](https://img.shields.io/github/followers/kumarr08?style=for-the-badge&logo=github)](https://github.com/kumarr08)
 
 <!--
 ## Connect

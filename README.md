@@ -34,7 +34,7 @@ Remove these comment markers once you have real projects to list.
 
 | Project | Description | Tools |
 |---|---|---|
-| [Project name](https://github.com/kumarr08/REPO) | What it does and what you learned | Tools used |
+| [Project name](https://github.com/kumar.sindhrejiya/REPO) | What it does and what you learned | Tools used |
 -->
 
 ## GitHub
